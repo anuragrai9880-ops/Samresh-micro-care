@@ -1,4 +1,4 @@
-# Khata: a CRM for a money lending business
+# Samreshmicro: a CRM for a money lending business
 
 Keep borrowers, ID proof, loans, repayments and dues in one ledger, with analytics for each customer.
 

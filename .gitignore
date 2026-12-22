@@ -1,4 +1,6 @@
 # Backups and exports hold customers' ID details. Never commit them.
+samreshmicro-backup-*.json
+samreshmicro-loans-*.csv
 khata-backup-*.json
 khata-loans-*.csv
 node_modules/

@@ -24,7 +24,7 @@ a{color:inherit}
 .binding{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:16px;padding:22px 26px 16px 18px;background:var(--cloth);color:#fff}
 .binding::after{content:"";position:absolute;top:0;bottom:0;right:9px;border-right:3px dashed var(--thread)}
 .brand{text-decoration:none;display:block}
-.brand-mark{display:block;font:400 2.3rem/1.1 Rozha,Georgia,serif;color:var(--thread)}
+.brand-mark{display:block;font:400 1.85rem/1.2 Rozha,Georgia,serif;color:var(--thread)}
 .brand-sub{display:block;font-size:.9rem}
 .binding nav{display:grid}
 .binding nav a{text-decoration:none;padding:7px 10px;border-radius:4px;font-weight:500}
@@ -65,8 +65,8 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--sheet);bord
 #search{max-width:360px;margin-bottom:16px}
 
 /* ruled figures, read like lines in an account book */
-.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:0 0 8px;border-top:2px solid var(--ink)}
-.figures div{padding:10px 12px 12px 0;border-bottom:1px solid var(--rule)}
+.figures{display:flex;flex-wrap:wrap;margin:0 0 8px;border-top:2px solid var(--ink)}
+.figures div{flex:1 0 auto;min-width:130px;padding:10px 12px 12px 0;border-bottom:1px solid var(--rule)}
 .figures dt{font-size:.85rem;color:var(--soft)}
 .figures dd{margin:2px 0 0;font-size:1.3rem;font-weight:700}
 .figures dd.big{font:400 1.75rem/1.25 Rozha,Georgia,serif}
@@ -149,12 +149,12 @@ dialog::backdrop{background:rgba(22,35,61,.55)}
   .shell{display:block}
   .binding{position:static;height:auto;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 20px}
   .binding::after{top:auto;left:0;right:0;bottom:7px;border-right:0;border-bottom:3px dashed var(--thread)}
-  .brand-mark{font-size:1.7rem}.brand-sub,.index{display:none}
+  .brand-mark{font-size:1.5rem}.brand-sub,.index{display:none}
   .binding nav{order:3;width:100%;grid-auto-flow:column;justify-content:start}
   h1{font-size:1.9rem}
   .khata{grid-template-columns:1fr}
   .side+.side{border-left:0;border-top:3px double var(--late)}
-  .figures{grid-template-columns:1fr 1fr}
+  .figures div{flex-basis:45%}
   .details div{grid-template-columns:1fr;gap:0}
 }
 @media (max-width:480px){.fields{grid-template-columns:1fr}}

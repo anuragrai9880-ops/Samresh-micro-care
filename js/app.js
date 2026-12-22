@@ -317,7 +317,7 @@
   }
   async function backup() {
     const files = await Promise.all(data.files.map(async f => ({ ...f, blob: await toDataUrl(f.blob) })));
-    download(`khata-backup-${today()}.json`, 'application/json', JSON.stringify({ app: 'khata', version: 1, customers: data.customers, loans: data.loans, payments: data.payments, files }));
+    download(`samreshmicro-backup-${today()}.json`, 'application/json', JSON.stringify({ app: 'samreshmicro', version: 1, customers: data.customers, loans: data.loans, payments: data.payments, files }));
     await save([['meta', 'put', { id: 'backup', date: today() }]], 'Backup downloaded');
   }
   function parseBackup(text) {
@@ -325,7 +325,8 @@
     const isId = v => typeof v === 'string' && /^[\w-]{1,64}$/.test(v);
     const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
     const str = v => v === undefined || typeof v === 'string';
-    const ok = b.app === 'khata' && ['customers', 'loans', 'payments', 'files'].every(k => Array.isArray(b[k]) && b[k].every(r => isId(r.id))) &&
+    const ok = ['samreshmicro', 'khata'].includes(b.app) && // 'khata' was the first name
+       ['customers', 'loans', 'payments', 'files'].every(k => Array.isArray(b[k]) && b[k].every(r => isId(r.id))) &&
       b.customers.every(c => typeof c.name === 'string' && typeof c.phone === 'string' && ['altPhone', 'address', 'idType', 'idNumber', 'guarantor', 'guarantorPhone', 'notes'].every(k => str(c[k]))) &&
       b.loans.every(l => isId(l.customerId) && Number.isInteger(l.principal) && l.principal > 0 && isDate(l.date) && Number.isFinite(l.rate) && l.rate >= 0 && ['month', 'year'].includes(l.ratePeriod) && METHODS[l.method] && Number.isInteger(l.term) && l.term >= 0 && l.term <= 600 && (l.method === 'simple' || l.term > 0)) &&
       b.payments.every(p => isId(p.loanId) && Number.isInteger(p.amount) && p.amount > 0 && isDate(p.date) && MODES[p.mode]) &&
@@ -337,7 +338,7 @@
   async function restore(file) {
     let b;
     try { b = parseBackup(await file.text()); }
-    catch { toast('That file is not a Khata backup. Nothing was changed.'); return; }
+    catch { toast('That file is not a Samreshmicro backup. Nothing was changed.'); return; }
     confirmBox('Restore backup', `This replaces everything here with the backup: ${plural(b.customers.length, 'customer')} and ${plural(b.loans.length, 'loan')}.`, 'Replace records', async () => {
       const ops = ['customers', 'loans', 'payments', 'files'].flatMap(s => [[s, 'clear'], ...b[s].map(r => [s, 'put', r])]);
       await save(ops, 'Backup restored');
@@ -352,7 +353,7 @@
       const c = customer(l.customerId), s = summary(l);
       if (c) rows.push([c.name, c.phone, l.date, l.principal / 100, l.rate, l.ratePeriod, METHODS[l.method], l.term || '', s.received / 100, s.outstanding / 100, s.overdue / 100]);
     }
-    download(`khata-loans-${today()}.csv`, 'text/csv', '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n'));
+    download(`samreshmicro-loans-${today()}.csv`, 'text/csv', '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n'));
   }
 
   /* ---------- sample data ---------- */
