@@ -1,0 +1,4 @@
+# Backups and exports hold customers' ID details. Never commit them.
+khata-backup-*.json
+khata-loans-*.csv
+node_modules/
