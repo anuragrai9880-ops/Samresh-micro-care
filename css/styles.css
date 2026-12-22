@@ -147,15 +147,26 @@ dialog::backdrop{background:rgba(22,35,61,.55)}
 
 @media (max-width:800px){
   .shell{display:block}
-  .binding{position:static;height:auto;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 20px}
+  .binding{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 20px}
   .binding::after{top:auto;left:0;right:0;bottom:7px;border-right:0;border-bottom:3px dashed var(--thread)}
   .brand-mark{font-size:1.5rem}.brand-sub,.index{display:none}
   .binding nav{order:3;width:100%;grid-auto-flow:column;justify-content:start}
   h1{font-size:1.9rem}
+  .tabs a{flex:1;white-space:normal;text-align:center;padding:8px 6px;line-height:1.25}
   .khata{grid-template-columns:1fr}
   .side+.side{border-left:0;border-top:3px double var(--late)}
   .figures div{flex-basis:45%}
   .details div{grid-template-columns:1fr;gap:0}
+}
+@media (max-width:560px){
+  .stack thead{display:none}
+  .stack,.stack tbody,.stack td{display:block}
+  .stack tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px;border-bottom:1px solid var(--rule)}
+  .stack td{padding:0;border:0;text-align:left}
+  .stack td:first-child{grid-column:1/-1;font-size:1.05rem}
+  .stack td[data-label]::before{content:attr(data-label);display:block;font-size:.8rem;color:var(--soft)}
+  .stack td:has(.btn){grid-column:1/-1}
+  .stack td .btn{width:100%;min-height:44px}
 }
 @media (max-width:480px){.fields{grid-template-columns:1fr}}
 @media print{

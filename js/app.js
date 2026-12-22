@@ -84,13 +84,13 @@
     const late = rows.filter(r => r.s.overdue > 0).sort((a, b) => b.s.daysLate - a.s.daysLate);
     const limit = Engine.addMonths(today(), 1);
     const soon = rows.filter(r => r.s.nextDue && r.s.nextDue.date <= limit).sort((a, b) => a.s.nextDue.date.localeCompare(b.s.nextDue.date));
-    const table = (list, cols) => `<div class="scroll"><table><thead><tr><th>Customer</th><th>${cols[0]}</th><th class="num">${cols[1]}</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${list.map(cols[2]).join('')}</tbody></table></div>`;
+    const table = (list, cols) => `<div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>${cols[0]}</th><th class="num">${cols[1]}</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${list.map(cols[2]).join('')}</tbody></table></div>`;
     const link = r => `<a href="#/c/${esc(r.c.id)}/loans">${esc(r.c.name)}</a>`;
     const pay = r => `<button class="btn small" data-act="pay" data-id="${esc(r.l.id)}">Record repayment</button>`;
     return `${sampleNote()}<header class="head"><h1>Overview</h1><p>As of ${fmtDate(today())}</p></header>
       ${figures([['Still to come in', money(t.outstanding), 'big'], ['Overdue now', money(t.overdue), t.overdue ? 'late' : ''], ['Total lent', money(t.lent)], ['Total received', money(t.received), 'good'], ['Interest earned', money(t.interestPaid)], ['Active loans', t.active]])}
-      <section><h2>Overdue</h2>${late.length ? table(late, ['Late by', 'Overdue', r => `<tr><td>${link(r)}</td><td>${plural(r.s.daysLate, 'day')}</td><td class="num late">${money(r.s.overdue)}</td><td class="num">${pay(r)}</td></tr>`]) : '<p class="quiet">Nobody is overdue.</p>'}</section>
-      <section><h2>Due in the next month</h2>${soon.length ? table(soon, ['Date', 'Amount', r => `<tr><td>${link(r)}</td><td>${fmtDate(r.s.nextDue.date)}</td><td class="num">${money(r.s.nextDue.amount)}</td><td class="num">${pay(r)}</td></tr>`]) : '<p class="quiet">Nothing falls due this month.</p>'}</section>`;
+      <section><h2>Overdue</h2>${late.length ? table(late, ['Late by', 'Overdue', r => `<tr><td>${link(r)}</td><td data-label="Late by">${plural(r.s.daysLate, 'day')}</td><td class="num late" data-label="Overdue">${money(r.s.overdue)}</td><td class="num">${pay(r)}</td></tr>`]) : '<p class="quiet">Nobody is overdue.</p>'}</section>
+      <section><h2>Due in the next month</h2>${soon.length ? table(soon, ['Date', 'Amount', r => `<tr><td>${link(r)}</td><td data-label="Due">${fmtDate(r.s.nextDue.date)}</td><td class="num" data-label="Amount">${money(r.s.nextDue.amount)}</td><td class="num">${pay(r)}</td></tr>`]) : '<p class="quiet">Nothing falls due this month.</p>'}</section>`;
   }
 
   function sampleNote() {
@@ -105,10 +105,10 @@
   function customerTable(q) {
     const list = data.customers.filter(c => matches(c, q));
     if (!list.length) return `<p class="quiet">${data.customers.length ? 'No customer matches that search.' : 'No customers yet.'}</p>`;
-    return `<div class="scroll"><table><thead><tr><th>Name</th><th>Contact</th><th class="num">Lent</th><th class="num">Outstanding</th><th>Status</th></tr></thead><tbody>${list.map(c => {
+    return `<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Contact</th><th class="num">Lent</th><th class="num">Outstanding</th><th>Status</th></tr></thead><tbody>${list.map(c => {
       const loans = loansOf(c.id), t = totals(loans);
       const st = !loans.length ? '<span class="status closed">No loans</span>' : !t.active ? '<span class="status closed">Closed</span>' : t.overdue ? '<span class="status late">Overdue</span>' : '<span class="status ok">On time</span>';
-      return `<tr><td><a href="#/c/${esc(c.id)}">${esc(c.name)}</a></td><td>${esc(c.phone)}</td><td class="num">${money(t.lent)}</td><td class="num">${money(t.outstanding)}</td><td>${st}</td></tr>`;
+      return `<tr><td><a href="#/c/${esc(c.id)}">${esc(c.name)}</a></td><td data-label="Contact">${esc(c.phone)}</td><td class="num" data-label="Lent">${money(t.lent)}</td><td class="num" data-label="Outstanding">${money(t.outstanding)}</td><td>${st}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
 
@@ -133,7 +133,7 @@
       const split = new Map(s.splits.map(x => [x.id, x]));
       return `<article class="loan">
         <header><div><h2>${money(loan.principal)} <span>given ${fmtDate(loan.date)}</span></h2>
-          <p>${loan.rate}% a ${loan.ratePeriod}, ${METHODS[loan.method].toLowerCase()}${loan.term ? `, ${plural(loan.term, 'month')}` : ', no fixed end'}${loan.security ? `. Security: ${esc(loan.security)}` : ''}</p></div>${status(s)}</header>
+          <p>${loan.rate}% a ${loan.ratePeriod}, ${METHODS[loan.method].toLowerCase().replace('emi', 'EMI')}${loan.term ? `, ${plural(loan.term, 'month')}` : ', no fixed end'}${loan.security ? `. Security: ${esc(loan.security)}` : ''}</p></div>${status(s)}</header>
         ${figures([['To close', money(s.outstanding), 'big'], ['Principal left', money(s.principalOutstanding)], [loan.method === 'simple' ? 'Interest due' : 'Interest left', money(s.interestOutstanding)], ['Overdue', money(s.overdue), s.overdue ? 'late' : ''], ['Next due', s.nextDue ? `${money(s.nextDue.amount)} <small>on ${fmtDate(s.nextDue.date)}</small>` : 'None']])}
         <div class="khata">
           <div class="side given"><h3>Given</h3><ul><li><span>${fmtDate(loan.date)}<small>${esc(loan.note) || 'Loan amount'}</small></span><b>${money(loan.principal)}</b></li></ul>
@@ -436,6 +436,9 @@
   document.addEventListener('focusin', showTip);
 
   window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); render(); window.scrollTo(0, 0); });
+
+  /* Offline support needs a web address; it does not apply when index.html is opened as a file. */
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 
   Store.open().then(load).then(() => {
     render();

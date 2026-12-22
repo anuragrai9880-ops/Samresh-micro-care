@@ -6,6 +6,14 @@ Keep borrowers, ID proof, loans, repayments and dues in one ledger, with analyti
 
 Download or clone this repository and open `index.html` in Chrome, Edge or Firefox. There is nothing to install and no server.
 
+### On a phone
+
+1. On GitHub: repository **Settings > Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.
+2. After a few minutes, open the address shown there on the phone.
+3. Android (Chrome): menu > **Install app** or **Add to Home screen**. iPhone (Safari): Share > **Add to Home Screen**.
+
+The published page holds only the app. Records stay on the phone.
+
 ## What it does
 
 - **Customers:** name, address, contacts, ID type and number, ID proof photos or PDFs, guarantor, notes
