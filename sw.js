@@ -1,7 +1,7 @@
 /* Lets the installed app open without internet. It caches the app's own files only;
    customer records are in IndexedDB and never pass through here.
    Network first, so a new version is picked up as soon as the phone is online. */
-const CACHE = 'samreshmicro-v1';
+const CACHE = 'samreshmicro-v2';
 const FILES = ['./', 'index.html', 'css/styles.css', 'js/engine.js', 'js/store.js', 'js/charts.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['400', '500', '700'].flatMap(w => [`fonts/anek-latin-latin-${w}.woff2`, `fonts/anek-latin-latin-ext-${w}.woff2`]),

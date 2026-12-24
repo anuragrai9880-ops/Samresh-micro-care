@@ -19,6 +19,11 @@ The published page holds only the app. Records stay on the phone.
 - **Customers:** name, address, contacts, ID type and number, ID proof photos or PDFs, guarantor, notes
 - **Loans:** amount, date, interest per month or year, term, security
 - **Repayments:** amount, date, cash / UPI / bank / cheque, or a waiver
+- **Receipts:** print a receipt after saving a repayment, or from today's collection list
+- **Daily collections:** see the amount and repayment entries recorded for today
+- **Hindi:** switch the main navigation and common ledger screens to Hindi
+- **App lock:** set a local PIN to cover the app screen on this device
+- **Share records:** share a backup file from the device share menu and merge another user's backup into this ledger
 - **Overview:** money still to come in, overdue list, dues in the next month
 - **Customer analytics:** lent, received, interest earned, on-time rate, balance and repayment charts
 - **WhatsApp reminder** link for overdue customers, CSV export, backup and restore
@@ -37,7 +42,9 @@ A yearly rate is divided by 12. Check these against the terms you agree with bor
 
 - Records live only in this browser (IndexedDB), on this device. They do not sync between devices.
 - **Download a backup often** (Backup page). Clearing browser data erases the ledger.
-- There is no login and no encryption. Lock your computer, and treat backup files as confidential because they contain ID documents.
+- The app PIN covers the screen only. It does not encrypt IndexedDB or protect records from someone with browser developer tools or access to the device profile.
+- Share / Google Drive backup creates a backup file and opens the device share menu when supported. Choose Google Drive there to upload it. This app does not sign in to Drive or sync automatically; direct Drive sync needs a Google OAuth client and an authenticated service.
+- Backup files include customer data and attached ID documents. Share only with people you trust; anyone receiving a backup can read its contents.
 - Opening the app from a different folder or web address may show an empty ledger. Move records with backup and restore.
 
 ## Legal
