@@ -19,8 +19,10 @@
     <nav aria-label="Main">
       <a href="#/" data-nav="home">Overview</a>
       <a href="#/customers" data-nav="customers">Customers</a>
+      <a href="#/collections" data-nav="collections">Daily collections</a>
       <a href="#/data" data-nav="data">Backup</a>
     </nav>
+    <div class="rail-tools"><button class="btn small" id="language-toggle" type="button">हिन्दी</button><button class="btn small" id="lock-app" type="button">Lock app</button></div>
     <button class="btn thread" id="add-customer">Add customer</button>
     <div class="index">
       <input type="search" id="rail-search" placeholder="Find by name or phone" aria-label="Find a customer">
@@ -31,6 +33,7 @@
 </div>
 <dialog id="dialog"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="lock-screen" class="lock-screen" hidden><form id="unlock-form"><span class="brand-mark">Samreshmicro</span><h1>App locked</h1><p>Enter your app PIN to open the ledger.</p><label>PIN<input id="unlock-pin" type="password" inputmode="numeric" autocomplete="current-password" minlength="4" maxlength="12" required></label><p class="error" id="unlock-error" role="alert"></p><button class="btn primary">Unlock</button></form></div>
 <script src="js/engine.js"></script>
 <script src="js/store.js"></script>
 <script src="js/charts.js"></script>
