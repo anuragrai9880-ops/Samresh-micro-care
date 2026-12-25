@@ -92,30 +92,68 @@
       principalPaid: now.principalPaid, interestPaid: now.interestPaid, waived: now.waived, excess: now.excess,
       principalOutstanding: now.principal, interestOutstanding: now.due,
       overdue: overdueInterest + overduePrincipal, firstMissed, nextDue, dueDate, closed, dues,
+      dueNow: Math.max(overdueInterest + overduePrincipal, nextDue && nextDue.date === asOf ? nextDue.amount : 0),
       splits: now.splits, schedule: [],
     };
   }
 
-  /* ---------- Fixed instalments: flat rate, or reducing-balance EMI ---------- */
+  /* ---------- Fixed instalments ----------
+     flat: rate on the full amount. total: an agreed total to collect. reducing: monthly EMI.
+     freq is month, week or day; term is the number of instalments. */
+  const addDays = (date, n) => new Date(toUTC(date) + n * DAY).toISOString().slice(0, 10);
+  const isSunday = date => new Date(toUTC(date)).getUTCDay() === 0;
+
+  function dueDates(loan) {
+    const freq = loan.freq || 'month', dates = [];
+    let day = loan.date;
+    for (let k = 1; k <= loan.term; k++) {
+      if (freq === 'day') {
+        day = addDays(day, 1);
+        if (loan.skipSunday && isSunday(day)) day = addDays(day, 1);
+      } else day = freq === 'week' ? addDays(loan.date, 7 * k) : addMonths(loan.date, k);
+      dates.push(day);
+    }
+    return dates;
+  }
+
+  /* Length of the loan in months, for charging a flat rate. A daily or weekly month is 30 days. */
+  function termMonths(loan, dates) {
+    if ((loan.freq || 'month') === 'month') return loan.term;
+    return daysBetween(loan.date, dates[dates.length - 1]) / 30;
+  }
+
   function buildSchedule(loan) {
     const n = loan.term, P = loan.principal, r = monthlyRate(loan), rows = [];
+    const dates = dueDates(loan), freq = loan.freq || 'month';
     let balance = P;
-    if (loan.method === 'flat') {
-      const totalInterest = Math.round(P * r * n);
-      for (let k = 1; k <= n; k++) {
-        const principal = k === n ? balance : Math.round(P / n);
-        const interest = k === n ? totalInterest - Math.round(totalInterest / n) * (n - 1) : Math.round(totalInterest / n);
-        balance -= principal;
-        rows.push({ n: k, date: addMonths(loan.date, k), principal, interest });
-      }
-    } else {
+    if (loan.method === 'reducing') {
       const emi = r === 0 ? P / n : (P * r) / (1 - Math.pow(1 + r, -n));
       for (let k = 1; k <= n; k++) {
         const interest = Math.round(balance * r);
         const principal = k === n ? balance : Math.min(balance, Math.round(emi) - interest);
         balance -= principal;
-        rows.push({ n: k, date: addMonths(loan.date, k), principal, interest });
+        rows.push({ n: k, date: dates[k - 1], principal, interest });
       }
+      return rows;
+    }
+    const totalInterest = loan.method === 'total' ? loan.total - P : Math.round(P * r * termMonths(loan, dates));
+    if (loan.method === 'flat' && freq === 'month') {
+      for (let k = 1; k <= n; k++) {
+        const principal = k === n ? balance : Math.round(P / n);
+        const interest = k === n ? totalInterest - Math.round(totalInterest / n) * (n - 1) : Math.round(totalInterest / n);
+        balance -= principal;
+        rows.push({ n: k, date: dates[k - 1], principal, interest });
+      }
+      return rows;
+    }
+    /* Collect whole rupees each time; the last instalment takes up the difference. */
+    const total = P + totalInterest;
+    let paid = 0, paidPrincipal = 0;
+    for (let k = 1; k <= n; k++) {
+      const upto = k === n ? total : Math.min(total, Math.round(total * k / n / 100) * 100);
+      const uptoPrincipal = k === n ? P : Math.round(upto * P / total);
+      rows.push({ n: k, date: dates[k - 1], principal: uptoPrincipal - paidPrincipal, interest: (upto - paid) - (uptoPrincipal - paidPrincipal) });
+      paid = upto; paidPrincipal = uptoPrincipal;
     }
     return rows;
   }
@@ -148,7 +186,8 @@
       overdue: late.reduce((s, row) => s + owed(row), 0),
       firstMissed: late.length ? late[0].date : null,
       nextDue: next ? { date: next.date, amount: owed(next) } : null,
-      dueDate: addMonths(loan.date, loan.term),
+      dueDate: schedule[schedule.length - 1].date,
+      dueNow: schedule.filter(row => row.date <= asOf).reduce((s, row) => s + owed(row), 0),
       closed: principalOutstanding + interestOutstanding === 0,
       dues: schedule.filter(row => row.date < asOf).map(row => ({ date: row.date, met: !!row.paidOn && row.paidOn <= row.date })),
       splits, schedule,
@@ -164,7 +203,7 @@
     return s;
   }
 
-  const api = { addMonths, daysBetween, monthsBetween, buildSchedule, summarize };
+  const api = { addMonths, addDays, daysBetween, monthsBetween, buildSchedule, summarize };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Engine = api;
 })(this);

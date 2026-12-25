@@ -76,3 +76,38 @@ test('a waiver reduces what is owed but is not money received', () => {
   assert.equal(s.received, R(10000));
   assert.equal(s.waived, R(200));
 });
+
+test('daily collection: 10,000 given, 12,000 over 100 days', () => {
+  const l = loan({ method: 'total', freq: 'day', term: 100, total: R(12000), rate: 0 });
+  const rows = E.buildSchedule(l);
+  assert.equal(rows.length, 100);
+  assert.equal(rows[0].date, '2026-01-02');
+  assert.equal(rows[0].principal + rows[0].interest, R(120));
+  assert.equal(rows.reduce((a, r) => a + r.principal + r.interest, 0), R(12000));
+  const s = E.summarize(l, [pay('2026-01-02', 120)], '2026-01-04');
+  assert.equal(s.overdue, R(120));
+  assert.equal(s.dueNow, R(240));
+});
+
+test('daily collection can skip Sundays', () => {
+  // 3 January 2026 is a Saturday.
+  const l = loan({ date: '2026-01-03', method: 'total', freq: 'day', term: 2, total: R(11000), skipSunday: true });
+  assert.deepEqual(E.buildSchedule(l).map(r => r.date), ['2026-01-05', '2026-01-06']);
+});
+
+test('uneven totals are collected in whole rupees and add up exactly', () => {
+  const rows = E.buildSchedule(loan({ method: 'total', freq: 'week', term: 7, total: R(11000) }));
+  assert.ok(rows.slice(0, -1).every(r => (r.principal + r.interest) % 100 === 0));
+  assert.ok(rows.every(r => r.principal >= 0 && r.interest >= 0));
+  assert.equal(rows.reduce((a, r) => a + r.principal, 0), R(10000));
+  assert.equal(rows.reduce((a, r) => a + r.interest, 0), R(1000));
+});
+
+test('flat rate on a weekly loan charges for the days it runs', () => {
+  const rows = E.buildSchedule(loan({ method: 'flat', freq: 'week', term: 15 }));
+  assert.equal(rows.reduce((a, r) => a + r.interest, 0), R(700)); // 105 days = 3.5 months at 2%
+});
+
+test('amount due now on a monthly balance loan does not count arrears twice', () => {
+  assert.equal(E.summarize(loan(), [], '2026-03-01').dueNow, R(400));
+});
